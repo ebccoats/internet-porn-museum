@@ -1,18 +1,24 @@
 # Use the official Bun image
-FROM oven/bun:1.0.31
+FROM node:22-slim AS build
 
 # Set working directory
 WORKDIR /app
 
 # Copy everything
-COPY . .
+COPY package.json package-lock.json ./
 
 # Install dependencies
-RUN bun install
+RUN  npm ci
+COPY . .
+RUN npm run build
 
-# Expose the port (Fly sets PORT as an env var)
-ENV PORT 3000
-# this is always such a pain in the ass, sometimes 8080 works sometimes 3000 
-
-# Run your Bun app
-CMD ["bun", "run", "src/server.ts"]
+FROM node:22-slim
+WORKDIR /app
+ENV NODE_ENV=production
+ENV PORT=3000
+COPY package.json package-lock.json ./
+RUN npm ci --omit=dev && npm install tsx
+COPY --from=build /app/dist ./dist
+COPY src ./src
+EXPOSE 3000
+CMD ["npx", "tsx", "src/server.ts"]
