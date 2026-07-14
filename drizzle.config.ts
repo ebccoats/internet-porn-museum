@@ -1,18 +1,11 @@
-import type { Config } from "drizzle-kit";
-import * as dotenv from "dotenv";
+import 'dotenv/config'
+import { defineConfig } from 'drizzle-kit'
 
-dotenv.config();
-
-export default {
-  schema: "./drizzle/schema.ts",
-  out: "./drizzle/migrations",
-  dialect: "postgresql",
-  dbCredentials: {
-    host: process.env.DB_HOST!,
-    port: Number(process.env.DB_PORT),
-    user: process.env.DB_USER!,
-    password: process.env.DB_PASSWORD!,
-    database: process.env.DB_NAME!,
-    ssl: "require", // important for Neon/Supabase
-  },
-} satisfies Config;
+export default defineConfig({
+    out: './drizzle',
+    schema: './src/db/schema.ts',
+    dialect: 'postgresql',
+    dbCredentials: {
+        url: process.env.DATABASE_URL!,
+    },
+})
