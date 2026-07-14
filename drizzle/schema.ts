@@ -1,5 +1,3 @@
-// this is our god schema for every time we nuke our database it will rebuild from this.
-
 // drizzle/schema.ts
 import {
     pgTable,
@@ -8,36 +6,53 @@ import {
     varchar,
     timestamp,
     integer,
-    primaryKey
+    primaryKey,
+    boolean
   } from "drizzle-orm/pg-core";
   
+  // Donations table
+  export const donations = pgTable("donations", {
+    id: serial("id").primaryKey(),
+    user_id: integer("user_id").references(() => users.id).notNull()
+    .references(() => users.id, { onDelete: "cascade" }),  // 👈 this line
+    nametag: varchar("nametag", { length: 100 }).notNull(),
+    donated_string: varchar("donated_string", { length: 100 }).notNull(),
+    created_at: timestamp("created_at").defaultNow(),
+  });
+  // QUESTION FOR TOM: 
+  // createdAt: timestamp("created_at").defaultNow(),
+  // why would we not make the key (createdAt) correspond to the database column title (created_at)?
+
   // Users table
   export const users = pgTable("users", {
     id: serial("id").primaryKey(),
-    name: varchar("name", { length: 100 }).notNull(),
-    email: varchar("email", { length: 100 }).unique().notNull(),
-    createdAt: timestamp("created_at").defaultNow(),
+    user_string: varchar("unique_user_string", { length: 100 }).unique().notNull(),
   });
-  
-  // One-to-many: Posts belong to a user
-  export const posts = pgTable("posts", {
+
+  // Curator dialog
+  export const curator_dialog = pgTable("curator_dialog", {
     id: serial("id").primaryKey(),
-    userId: integer("user_id").references(() => users.id).notNull()
-    .references(() => users.id, { onDelete: "cascade" }),  // 👈 this line
-    body: text("body"),
-    createdAt: timestamp("created_at").defaultNow(),
+    dialog_line: varchar("dialog_line", { length: 300 }).notNull(),
+    context_description: varchar("context_description", { length: 300 }).notNull(),
+    is_deleted: varchar("is_deleted", { length: 5 }).default("false"),
   });
-  
-  // Many-to-many: Users ↔ Tags via user_tags
-  export const tags = pgTable("tags", {
+
+  // NOTE FOR TOM: I'm not sure how to do the constraints...
+
+  // ASCII degradations that have occurred
+  export const degradations = pgTable("degradations", {
     id: serial("id").primaryKey(),
-    name: varchar("name", { length: 50 }).unique().notNull(),
+    start_index: integer("start_index").notNull(),
+    end_index: integer("end_index").notNull(),
+    user_id: integer("user_id").references(() => users.id).notNull()
+    .references(() => users.id, { onDelete: "cascade" }),  // 👈 this line 
+    created_at: timestamp("created_at").defaultNow(),
   });
-  
-  export const userTags = pgTable("user_tags", {
-    userId: integer("user_id").references(() => users.id).notNull(),
-    tagId: integer("tag_id").references(() => tags.id).notNull(),
-  }, (table) => ({
-    pk: primaryKey({ columns: [table.userId, table.tagId] }),
-  }));
+
+  // Pixel dust resting locations
+  export const pixel_dust = pgTable("pixel_dust", {
+    id: serial("id").primaryKey(),
+    x: integer("x").notNull(),
+    y: integer("y").notNull(),
+  });
   

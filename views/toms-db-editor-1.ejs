@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Tabulator Example</title>
+  <link href="https://unpkg.com/tabulator-tables@6.2.1/dist/css/tabulator.min.css" rel="stylesheet">
+  <style>
+    body {
+      font-family: sans-serif;
+      margin: 20px;
+    }
+    #example-table {
+      margin-top: 20px;
+    }
+  </style>
+</head>
+<body>    
+        <h1>Tom's New Tabulator Table Example</h1>
+        <label class="switch">
+            <input type="checkbox">
+            <span class="slider"></span>
+        </label>
+
+        <p><select id="table-options">
+            <option>curator-dialog</option>
+        </select>
+        <button id="choose-table">Load Table</button>
+
+        <div id="hide-columns">
+            Hide column:
+            <input type="checkbox" id="id" name="id" value="id">
+            <label for="id"> id</label> /
+            <input type="checkbox" id="dialog_line" name="dialog_line" value="dialog_line">
+            <label for="dialog_line">dialog_line</label> /
+            <input type="checkbox" id="context_description" name="context_description" value="context_description">
+            <label for="context_description">context_description</label> / 
+            <button id="save-visibility-settings">Save Settings as default</button>
+        </div>
+        <div id="hide-rows">
+            Hide row where:
+            <input type="checkbox" id="is_deleted" name="is_deleted" value="is_deleted">
+            <label for="is_deleted">is_deleted</label> / 
+
+        </div>
+
+        <p><button id="save-table">Save Edits</button></p>
+        <p><button id="add-row">+ row</button></p>
+        <% if (locals.message) { %>
+            <%= message %><br>
+            <% } %>
+
+        <% if (data.length > 0) { %>
+            
+            <div id="tables-test">
+            </div>
+        <% } else { %>
+            <p>No popups at this time</p>
+        <% } %>
+
+        <script src="https://unpkg.com/tabulator-tables@6.2.1/dist/js/tabulator.min.js"></script>
+        <script>
+            window.initialTableData = <%- JSON.stringify(data) %>;
+        </script>
+        <script type="text/javascript" src="/public/js/tom-test.js"></script>
+</body>
+</html>

@@ -11,7 +11,8 @@ COPY . .
 RUN bun install
 
 # Expose the port (Fly sets PORT as an env var)
-ENV PORT 8080
+ENV PORT 3000
+# this is always such a pain in the ass, sometimes 8080 works sometimes 3000 
 
 # Run your Bun app
 CMD ["bun", "run", "src/server.ts"]

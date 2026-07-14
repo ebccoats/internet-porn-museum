@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html>
+    <title>Testing DB Editor with Tabulator-Tables</title>
+    <link href="https://unpkg.com/tabulator-tables/dist/css/tabulator.min.css" rel="stylesheet">
+    <script type="text/javascript" src="https://unpkg.com/tabulator-tables/dist/js/tabulator.min.js"></script>
+    <body>
+        <h1>Table Test</h1>
+        <label class="switch">
+            <input type="checkbox">
+            <span class="slider"></span>
+        </label>
+        <!-- make this pull from database, list the tables -->
+        <p><select id="table-options">
+            <option>curator-dialog</option>
+        </select>
+        <button id="choose-table">Load Table</button>
+
+        <div id="hide-columns">
+                <!-- make this dynamic obviously -->
+                 Hide column:
+                <input type="checkbox" id="id" name="id" value="id">
+                <label for="id"> id</label> /
+                <input type="checkbox" id="dialog_line" name="dialog_line" value="dialog_line">
+                <label for="dialog_line">dialog_line</label> /
+                <input type="checkbox" id="context_description" name="context_description" value="context_description">
+                <label for="context_description">context_description</label> / 
+                <button id="save-visibility-settings">Save Settings as default</button>
+            </div>
+            <div id="hide-rows">
+                Hide row where:
+                <input type="checkbox" id="is_deleted" name="is_deleted" value="is_deleted">
+                <label for="is_deleted">is_deleted</label> / 
+
+            </div>
+   
+
+        <p><button id="save-table">Save Edits</button></p>
+        <p><button id="add-row">+ row</button></p>
+        <% if (locals.message) { %>
+            <!-- without locals, message (which isn't passed in every time this is assembled, only after a new entry is added) breaks the template -->
+            <%= message %><br>
+            <% } %>
+
+        <% if (data.length > 0) { %>
+            
+            <div id="tables-test">
+                <script>
+
+                    // the %- outputs the unescaped value into the template
+                    const makeValidObject = '<%- JSON.stringify(data) %>';
+                    const validObjectParse = JSON.parse(makeValidObject);
+                    const keys = Object.keys(validObjectParse[0]);
+                    let tableHeaders = [];
+                    keys.forEach((key) => {
+                        let header = {
+                            title: key,
+                            field: key,
+                            editable: true,
+                            editor: "input",
+                            editorParams:{
+                                search:true,
+                                selectContents:true,
+                                elementAttributes:{
+                                maxlength:"500", //set the maximum character length of the input element to 10 characters
+                                },
+                            },
+
+                        };
+                        if (key === "id") {
+                            header.editable = false;
+                            header.width = 50;
+                        }
+                        if (key === "is_deleted") {
+                            // header.formatter = "tickCross"; // doesn't actually map to what the bool in the column is...
+                            header.width = 60;
+                            header.tooltip = "delete";
+                            header.cellClick = function(e, cell) {
+                                let deleteRow = cell.getRow();
+                                let isDeleted = deleteRow.getData().is_deleted;
+                                console.log(isDeleted);
+                                deleteRow.update({"is_deleted":"true"});    
+                                console.log({e})
+                                alert('DELETE?');
+                            };
+                        }
+                        tableHeaders.push(header);
+                    });
+                    
+
+                    let table = new Tabulator("#tables-test", {
+                        height: 500,
+                        data: validObjectParse,
+                        layout:"fitColumns",
+                        columns: tableHeaders,
+                    });
+
+                    table.on("rowClick", function(e, row) {
+                        //console.log(`item ${row.getData().id} clicked`);
+                    });
+
+                    // these will hide columns
+                    const hideId = document.getElementById("id")
+                    hideId.addEventListener("change", () => {
+                        let column = table.getColumn("id");
+                        if (hideId.checked) {
+                            column.hide();
+                        } else {
+                            column.show();
+                        }
+                    })
+
+                    // This will be "o" in insert mode 
+                    const addRowButton = document.getElementById("add-row");
+                    addRowButton.addEventListener("click", () => {
+                        const newEmptyRowObject = keys.reduce((accumulator, currentRowKey) => {
+                            return {...accumulator, [currentRowKey]: ''};
+                        }, {})
+                        table.addRow(newEmptyRowObject, false);
+                    });
+
+                    const saveButton = document.getElementById("save-table");
+                    saveButton.addEventListener("click", async () => {
+                        let currentTableState = table.getData();
+                        
+                        const justNewRows = currentTableState.filter((currentElement, _index) => {
+                            if ( currentElement['id'] == '' ) {
+                                return true;
+                            } else {
+                                return false;
+                            }
+                        });
+
+                        let changedCells = table.getEditedCells()
+                        let changedRows = changedCells.map((element, _index) => {
+                            let row = element.getRow();
+                            let rowObject = row.getData();
+                            return rowObject;
+                        })
+
+                        const newRowIds = new Set();
+                        const uniqueChangedRows = [];
+                        for (let row of changedRows) {
+                            const currentRowId = row.id;
+                            if ( row.id !== '' && !newRowIds.has(currentRowId)) {
+                                newRowIds.add(currentRowId);
+                                uniqueChangedRows.push(row);
+                            }
+                            
+                        }
+                        console.log({uniqueChangedRows})
+
+                        const saveTableRoute = '/save-table';
+                        await fetch(saveTableRoute, {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/JSON'
+                            },
+                            body: (JSON.stringify({
+                                'unique-changed-rows': uniqueChangedRows,
+                                'just-new-rows': justNewRows,
+                            }))
+                        })
+
+                        window.location.reload();
+                    });
+
+                </script>
+            </div>
+        <% } else { %>
+            <p>No popups at this time</p>
+        <% } %>
+    </body>
+</html>
+</html>
