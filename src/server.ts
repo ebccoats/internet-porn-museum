@@ -6,7 +6,8 @@ import process from 'node:process'
 import { fileURLToPath} from 'node:url'
 import { neon } from '@neondatabase/serverless'
 import { drizzle } from 'drizzle-orm/neon-http'
-import { users } from './db/schema'
+import { asc } from 'drizzle-orm'
+import { highlights, sessions, pixel_dust } from './db/schema'
 
 const sql = neon(process.env.DATABASE_URL!)
 const db = drizzle({ client: sql })
@@ -80,11 +81,95 @@ const server = http.createServer(async (request, response) => {
     const url = new URL(request.url ?? '/', `http://${request.headers.host}`)
 
     try {
-        if (request.method === 'GET' && url.pathname === '/api/users') {
-            const rows = await db.select().from(users)
+        if (request.method === 'GET' && url.pathname === '/api/pixel_dust') {
+            const rows = await db
+                .select({ x: pixel_dust.x })
+                .from(pixel_dust)
+                .orderBy(asc(pixel_dust.id))
+                // only grab dust that is more recent than the latest "restoration" event
             sendJson(response, 200, rows)
             return
         }
+
+        if (request.method === 'POST' && url.pathname === '/api/pixel_dust') {
+            let body = ''
+
+            for await (const chunk of request) {
+                body += chunk
+            }
+
+            const { xs } = JSON.parse(body)
+
+            if (
+                !Array.isArray(xs) ||
+                xs.length === 0 ||
+                xs.length > 1500 ||
+                !xs.every(
+                    x => 
+                        Number.isInteger(x) &&
+                        x >= 0 &&
+                        x <= 1_000_000,
+                )
+            ) {
+                sendJson(response, 400, { error: 'Invalid coordinates' })
+                return
+            }
+
+            await db.insert(pixel_dust).values(xs.map(x => ({ x })))
+            sendJson(response, 201, { saved: xs.length })
+            return
+        }
+
+        if (request.method === 'POST' && url.pathname === '/api/sessions') {
+            const [session] = await db
+                .insert(sessions)
+
+                sendJson(response, 201, session)
+                return
+        }
+
+        if (request.method === 'GET' && url.pathname === '/api/highlights') {
+            const rows = await db
+                .select({
+                    startIndex: highlights.startIndex,
+                    endIndex: highlights.endIndex,
+                })
+                .from(highlights)
+                .orderBy(asc(highlights.id))
+
+            sendJson(response, 200, rows)
+            return
+        }
+
+        if (request.method === 'POST' && url.pathname === 'api/highlights') {
+            let body = ''
+
+            for await (const chunk of request) {
+                body += chunk
+            }
+
+            const { startIndex, endIndex } = JSON.parse(body)
+
+            if (
+                !Number.isInteger(startIndex) ||
+                !Number.isInteger(endIndex) ||
+                startIndex < 0 ||
+                endIndex <= startIndex ||
+                endIndex > 1_000_000
+            ) {
+                sendJson(response, 400, { error: 'Invalid highlight' })
+                return
+            }
+
+            await db.insert(highlights).values({
+                startIndex,
+                endIndex,
+            })
+
+            sendJson(response, 201, { saved: true })
+            return
+        }
+
 
         if (url.pathname.startsWith('/api/')) {
             sendJson(response, 404, { error: 'Not found' })

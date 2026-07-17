@@ -6,53 +6,69 @@ import {
     varchar,
     timestamp,
     integer,
-    primaryKey,
     boolean
   } from "drizzle-orm/pg-core";
   
+  export const sessions = pgTable("sessions", {
+      id: serial("id").primaryKey(),
+  })
+
   // Donations table
   export const donations = pgTable("donations", {
     id: serial("id").primaryKey(),
-    user_id: integer("user_id").references(() => users.id).notNull()
-    .references(() => users.id, { onDelete: "cascade" }),  // 👈 this line
+    sessionId: integer("session_id").references(() => sessions.id, { onDelete: "cascade" })
+        .notNull(),
     nametag: varchar("nametag", { length: 100 }).notNull(),
-    donated_string: varchar("donated_string", { length: 100 }).notNull(),
-    created_at: timestamp("created_at").defaultNow(),
+    donatedString: varchar("donated_string", { length: 100 }).notNull(),
+    createdAt: timestamp("created_at").defaultNow(),
+    availableCharacters: varchar("available_characters", { length: 100 }).notNull(),
   });
-  // QUESTION FOR TOM: 
-  // createdAt: timestamp("created_at").defaultNow(),
-  // why would we not make the key (createdAt) correspond to the database column title (created_at)?
 
-  // Users table
-  export const users = pgTable("users", {
-    id: serial("id").primaryKey(),
-    user_string: varchar("unique_user_string", { length: 100 }).unique().notNull(),
-  });
+  export const highlights = pgTable("highlights", {
+      id: serial("id").primaryKey(),
+      sessionId: integer("session_id").references(() => sessions.id, { onDelete: "cascade" })
+        .notNull(),
+      startIndex: integer("start_index").notNull(),
+      endIndex: integer("end_index").notNull(),
+  })
+
+
+  export const events = pgTable("events", {
+      id: serial("id").primaryKey(),
+      // Nullable: global events have no user session.
+      sessionId: integer("session_id").references(
+          () => sessions.id, { onDelete: "set null" },
+      ),
+      type: varchar("type", { length: 20 }).notNull(),
+      time: timestamp("time").defaultNow().notNull(),
+  })
+  // Curator dialog paths
+  export const curator_dialog_paths = pgTable("curator_dialog_paths", {
+      id: serial("id").primaryKey(),
+      name: text("path_name").notNull(),
+      description: text("description").notNull(),
+      requiredStates: text("required_states").array().notNull(),
+      forbiddenStates: text("forbidden_states").array().notNull(),
+      deleted: boolean("deleted").default(false).notNull(),
+  })
 
   // Curator dialog
-  export const curator_dialog = pgTable("curator_dialog", {
+  export const curator_dialogs = pgTable("curator_dialogs", {
     id: serial("id").primaryKey(),
-    dialog_line: varchar("dialog_line", { length: 300 }).notNull(),
-    context_description: varchar("context_description", { length: 300 }).notNull(),
-    is_deleted: varchar("is_deleted", { length: 5 }).default("false"),
-  });
-
-  // NOTE FOR TOM: I'm not sure how to do the constraints...
-
-  // ASCII degradations that have occurred
-  export const degradations = pgTable("degradations", {
-    id: serial("id").primaryKey(),
-    start_index: integer("start_index").notNull(),
-    end_index: integer("end_index").notNull(),
-    user_id: integer("user_id").references(() => users.id).notNull()
-    .references(() => users.id, { onDelete: "cascade" }),  // 👈 this line 
-    created_at: timestamp("created_at").defaultNow(),
+    path: integer("path").references(() => curator_dialog_paths.id, { onDelete: "cascade" })
+        .notNull(),
+    dialogLine: varchar("dialog_line", { length: 300 }).notNull(),
+    order: integer("order").notNull(),
+    buttonText: varchar("button_text", { length: 12 })
+    .default("OK")
+    .notNull(),
+    deleted: boolean("deleted").default(false).notNull(),
   });
 
   // Pixel dust resting locations
   export const pixel_dust = pgTable("pixel_dust", {
     id: serial("id").primaryKey(),
     x: integer("x").notNull(),
-    y: integer("y").notNull(),
+    createdAt: timestamp("created_at").defaultNow(),
   });
   
