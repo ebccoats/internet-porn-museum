@@ -123,6 +123,10 @@ const server = http.createServer(async (request, response) => {
         if (request.method === 'POST' && url.pathname === '/api/sessions') {
             const [session] = await db
                 .insert(sessions)
+                .values({})
+                .returning({
+                    id: sessions.id,
+                })
 
                 sendJson(response, 201, session)
                 return
@@ -141,16 +145,18 @@ const server = http.createServer(async (request, response) => {
             return
         }
 
-        if (request.method === 'POST' && url.pathname === 'api/highlights') {
+        if (request.method === 'POST' && url.pathname === '/api/highlights') {
             let body = ''
 
             for await (const chunk of request) {
                 body += chunk
             }
 
-            const { startIndex, endIndex } = JSON.parse(body)
+            const { sessionId, startIndex, endIndex } = JSON.parse(body)
 
             if (
+                !Number.isInteger(sessionId) ||
+                sessionId <= 0 ||
                 !Number.isInteger(startIndex) ||
                 !Number.isInteger(endIndex) ||
                 startIndex < 0 ||
@@ -162,6 +168,7 @@ const server = http.createServer(async (request, response) => {
             }
 
             await db.insert(highlights).values({
+                sessionId,
                 startIndex,
                 endIndex,
             })

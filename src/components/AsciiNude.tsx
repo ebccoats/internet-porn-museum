@@ -138,6 +138,7 @@ export function AsciiNude({
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
+                sessionId,
                 startIndex: start,
                 endIndex: end,
             }),

@@ -33,7 +33,9 @@ Progress:
 - I did get the disintegration on highlight and dust falling off working though!
 
 
+#### 7/22/26 - Wednesday
 
+ok fixed some session stuff to get it basically working again. 
 
 
 
