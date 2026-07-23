@@ -58,7 +58,7 @@ export function Gallery({
                 </div>
 
                 <div className="crt-beige">
-                    <div className="ascii-window" ref={windowRef}>
+                    <div className="ascii-stage">
                         <AsciiNude sessionId={sessionId} boundsRef={windowRef}/>
                     </div>
                 </div>

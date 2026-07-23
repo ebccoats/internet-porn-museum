@@ -159,20 +159,25 @@ export function AsciiNude({
 
     return (
         <>
+            <div className="ascii-window" ref={boundsRef}>
                 <pre
-                    ref={preRef}
-                    className="ascii-nude"
-                    onPointerUp={degradeSelection}
-                    onKeyUp={degradeSelection}
+                ref={preRef}
+                className="ascii-nude"
+                onPointerUp={degradeSelection}
+                onKeyUp={degradeSelection}
                 >{ascii}</pre>
 
-        <PixelDust 
-            ref={dustRef}
-            floorMode={floorMode}
-            nudeRef={preRef}
-            windowsRef={boundsRef}
-        />
-        <PixelDustLoader dustRef={dustRef} />
+                <div className="pixel-dust-anchor">
+                    <PixelDust 
+                        ref={dustRef}
+                        floorMode={floorMode}
+                        nudeRef={preRef}
+                        windowsRef={boundsRef}
+                    />
+                    <PixelDustLoader dustRef={dustRef} />
+                </div>
+            </div>
+
     </>
     )
 }

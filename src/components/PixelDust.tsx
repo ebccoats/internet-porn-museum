@@ -29,6 +29,7 @@ type Particle = Point & {
 type FloorBounds = {
     left: number
     right: number
+    top: number
     floor: number
     width: number
 }
@@ -58,7 +59,7 @@ function getFloorBounds(el: HTMLElement | null): FloorBounds {
             document.documentElement.scrollHeight,
         )
 
-        return { left: 0, right: width, floor, width }
+        return { left: 0, right: width, top: 0, floor, width }
     }
 
     const rect = el.getBoundingClientRect()
@@ -66,6 +67,7 @@ function getFloorBounds(el: HTMLElement | null): FloorBounds {
     return {
         left: rect.left + window.scrollX,
         right: rect.right + window.scrollX,
+        top: rect.top + window.scrollY,
         floor: rect.bottom + window.scrollY,
         width: Math.max(1, Math.floor(rect.width)),
     }
@@ -189,8 +191,15 @@ export const PixelDust = forwardRef<PixelDustHandle, PixelDustProps>(
 
         function animate(time: number) {
             const pixelRatio = window.devicePixelRatio || 1
-            const width = window.innerWidth
-            const height = window.innerHeight
+
+            const nudeEl = nudeRef.current
+            const viewEl = windowsRef.current 
+
+            const width = viewEl?.clientWidth ?? window.innerWidth 
+            const height = Math.max(
+                1,
+                Math.floor(nudeEl?.getBoundingClientRect().height ?? 64)
+            )
 
             if (
                 canvas!.width !== width * pixelRatio ||
@@ -273,9 +282,11 @@ export const PixelDust = forwardRef<PixelDustHandle, PixelDustProps>(
                     }
                 }
                 
+                const stripTop = bounds.floor - height
+
                 context!.fillRect(
-                    particle.x - window.scrollX,
-                    particle.y - window.scrollY,
+                    particle.x - bounds.left + /* if needed */ 0,
+                    particle.y - stripTop,
                     particle.size,
                     particle.size,
                 )
@@ -293,13 +304,9 @@ export const PixelDust = forwardRef<PixelDustHandle, PixelDustProps>(
         <canvas
             ref={canvasRef}
             aria-hidden="true"
+            className="pixel-dust-canvas"
             style={{
-                position: 'fixed',
-                inset: 0,
-                width: '100vw',
-                height: '100vh',
                 pointerEvents: 'none',
-                zIndex: 9999,
             }}
         />
     )
