@@ -26,10 +26,12 @@ import {
 
   export const highlights = pgTable("highlights", {
       id: serial("id").primaryKey(),
-      sessionId: integer("session_id").references(() => sessions.id, { onDelete: "cascade" })
+      sessionId: integer("session_id")
+        .references(() => sessions.id, { onDelete: "cascade" })
         .notNull(),
       startIndex: integer("start_index").notNull(),
       endIndex: integer("end_index").notNull(),
+      createdAt: timestamp("created_at").defaultNow().notNull(),
   })
 
 

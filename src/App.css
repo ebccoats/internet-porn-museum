@@ -1,3 +1,27 @@
+@font-face {
+    font-family: "VT323";
+    src: url("/fonts/vt323-v18-latin-regular.woff2") format("woff2");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "Wix Madefor Text";
+    src: url("/fonts/wix-madefor-text-latin-regular.woff2") format("woff2");
+    font-weight: 100 800;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "Wix Madefor Text";
+    src: url("/fonts/wix-madefor-text-latin-italic.woff2") format("woff2");
+    font-weight: 100 800;
+    font-style: italic;
+    font-display: swap;
+}
+
 .counter {
   font-size: 16px;
   padding: 5px 10px;
@@ -293,7 +317,6 @@ body {
     width: fit-content;
     
 }
-
 .quote-text {
     font-family: "Wix Madefor Text", sans-serif;
     font-optical-sizing: auto;

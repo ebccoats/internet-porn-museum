@@ -6,8 +6,8 @@ import process from 'node:process'
 import { fileURLToPath} from 'node:url'
 import { neon } from '@neondatabase/serverless'
 import { drizzle } from 'drizzle-orm/neon-http'
-import { asc } from 'drizzle-orm'
-import { highlights, sessions, pixel_dust } from './db/schema'
+import { asc, desc, eq, gt } from 'drizzle-orm'
+import { highlights, sessions, pixel_dust, events } from './db/schema'
 
 const sql = neon(process.env.DATABASE_URL!)
 const db = drizzle({ client: sql })
@@ -50,6 +50,17 @@ function sendFile(response: http.ServerResponse, filePath: string) {
     const type = mimeTypes[ext] ?? 'application/octet-stream'
     response.writeHead(200, { 'Content-Type': type })
     fs.createReadStream(filePath).pipe(response)
+}
+
+async function latestResetTime() {
+    const [row] = await db
+        .select({ time: events.time })
+        .from(events)
+        .where(eq(events.type, 'reset'))
+        .orderBy(desc(events.time))
+        .limit(1)
+
+    return row?.time ?? null
 }
 
 function resolveStaticPath(pathname: string): string | null {
@@ -132,14 +143,28 @@ const server = http.createServer(async (request, response) => {
                 return
         }
 
+        if (request.method === 'POST' && url.pathname === '/api/reset') {
+        }
+
         if (request.method === 'GET' && url.pathname === '/api/highlights') {
-            const rows = await db
-                .select({
-                    startIndex: highlights.startIndex,
-                    endIndex: highlights.endIndex,
-                })
-                .from(highlights)
-                .orderBy(asc(highlights.id))
+            const resetAt = await latestResetTime()
+            const rows =  resetAt
+                ? await db
+                    .select({
+                        startIndex: highlights.startIndex,
+                        endIndex: highlights.endIndex,
+                    })
+                    .from(highlights)
+                    .where(gt(highlights.createdAt, resetAt))
+                    .orderBy(asc(highlights.id))
+                : await db
+                    .select({
+                        startIndex: highlights.startIndex,
+                        endIndex: highlights.endIndex,
+                    })
+                    .from(highlights)
+                    .orderBy(asc(highlights.id))
+
 
             sendJson(response, 200, rows)
             return
@@ -177,6 +202,25 @@ const server = http.createServer(async (request, response) => {
             return
         }
 
+        if (request.method === 'POST' && url.pathname === '/api/reset') {
+            const [event] = await db
+                .insert(events)
+                .values({ type: 'reset' })
+                .returning({
+                    id: events.id,
+                    type: events.type,
+                    time: events.time,
+                })
+            
+            sendJson(response, 201, event)
+            return
+        }
+
+        if (request.method  === 'GET' && url.pathname === '/api/reset') {
+            const resetAt = await latestResetTime()
+            sendJson(response, 200, { resetAt })
+            return
+        }
 
         if (url.pathname.startsWith('/api/')) {
             sendJson(response, 404, { error: 'Not found' })
