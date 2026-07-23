@@ -329,26 +329,34 @@ body {
 
 }
 
-.crt-beige {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background-color: #D9D0C1;
-    height: 500px;
-    width: 80%;
+.crt-frame {
+    position: relative;
+    width: min(80%, 900px);
+    aspect-ratio: 1172 / 988;
 }
 
 .ascii-stage {
-    position: relative;
-    width: 80%;
-    height: 80%;
+    position: absolute;
+    inset: 12% 14% 22% 14%;
+    z-index: 0;
 }
 
 .ascii-window {
     position: absolute;
-    inset: 0;
+    inset: 9%;
     overflow: auto;
     background: white;
+}
+
+.crt-frame-image {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    pointer-events: none;
+    z-index: 1;
+    user-select:  none;
 }
 
 .ascii-nude {

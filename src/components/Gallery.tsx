@@ -55,12 +55,19 @@ export function Gallery({
 
                     <p>Explaining the historic work exhibited below, the very first porn on the internet</p>
 
-                </div>
+            </div>
+            <br/>
 
-                <div className="crt-beige">
+                <div className="crt-frame">
                     <div className="ascii-stage">
                         <AsciiNude sessionId={sessionId} boundsRef={windowRef}/>
                     </div>
+                    <img
+                        className="crt-frame-image"
+                        src="/computer-placeholder-frame.png"
+                        alt=""
+                        draggable={false}
+                    />
                 </div>
 
 

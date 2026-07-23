@@ -39,7 +39,9 @@ function App() {
     }
 
     return (
+        <>
             <Gallery sessionId={sessionId}/>
+            </>
     )
 }
 

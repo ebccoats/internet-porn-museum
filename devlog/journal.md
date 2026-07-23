@@ -47,7 +47,7 @@ Still to do:
 - Make the initial position of the artwork inside the screen variable
 - Use render of monitor for placeholder
 - Create basic path for curator
-
+- barrel distortion/webGL distortion to warp screen contents
 
 #### 7/23/26 - Thursday
 
