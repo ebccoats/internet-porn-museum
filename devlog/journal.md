@@ -41,14 +41,6 @@ I showed Tony the monitor I had modeled in Blender and how it was breaking when 
 
 The pixel dust commits its location and is persistent from session to session. 
 
-Still to do:
-- A 'reset' function for the historical artifact to be repaired manually (thru javascript console?)
-- Move the layout over from craigslistverse
-- Make the initial position of the artwork inside the screen variable
-- Use render of monitor for placeholder
-- Create basic path for curator
-- barrel distortion/webGL distortion to warp screen contents
-
 #### 7/23/26 - Thursday
 
 Project for today is implementing the layout and getting the curator dialogs working. This probably means messing around with LazySQL a bit to create rows for the dialog and also changing the db-tui setup so it's not trying to run on the same ports as the local museum page.
@@ -56,6 +48,21 @@ Project for today is implementing the layout and getting the curator dialogs wor
 Ok I got the computer window and the dust constraint working. 
 
 Now I need to get the pixel dust rendering behind the scroll bars inside the window. I have instructions for it now but need to implement. 
+
+
+Still to do:
+- A 'reset' function for the historical artifact to be repaired manually (thru javascript console?)
+- Make the initial position of the artwork inside the screen variable
+- Create basic path for curator
+- barrel distortion/webGL distortion to warp screen contents (wait until final Blender asset is working so I am warping to the correct screen)
+- make the pixel dust slopes on the sides of the screens nicer
+- redo the Blender monitor with proper topology and rig to "turn around" (plus cord rigged too)
+- CSS under the monitor screen to represent the pedestal the monitor is on
+- textured background image should be more fine-grained (to match the "size" of the Blender monitor)
+- pixel dust should stay pinned properly even when window is resized
+- make the whole thing work on mobile too (responsive layout)
+- fix the fonts
+- make the content of the text card actually good
 
 
 
