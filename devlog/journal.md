@@ -37,9 +37,25 @@ Progress:
 
 ok fixed some session stuff to get it basically working again. 
 
+I showed Tony the monitor I had modeled in Blender and how it was breaking when I rendered it, and how I had to just go in and model it from scratch again, and he awesomely offered to do some hacky retopologizing in Zbrush so I could at least use it as a placeholder until I got around to modeling it properly. 
+
+The pixel dust commits its location and is persistent from session to session. 
+
+Still to do:
+- A 'reset' function for the historical artifact to be repaired manually (thru javascript console?)
+- Move the layout over from craigslistverse
+- Make the initial position of the artwork inside the screen variable
+- Use render of monitor for placeholder
+- Create basic path for curator
 
 
+#### 7/23/26 - Thursday
 
+Project for today is implementing the layout and getting the curator dialogs working. This probably means messing around with LazySQL a bit to create rows for the dialog and also changing the db-tui setup so it's not trying to run on the same ports as the local museum page.
+
+Ok I got the computer window and the dust constraint working. 
+
+Now I need to get the pixel dust rendering behind the scroll bars inside the window. I have instructions for it now but need to implement. 
 
 
 

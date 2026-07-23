@@ -3,6 +3,7 @@ import {
     useEffect,
     useImperativeHandle,
     useRef,
+    type RefObject,
 } from 'react'
 
 export type Point = {
@@ -15,15 +16,66 @@ export type PixelDustHandle = {
     emit(points: Point[]): void
 }
 
+export type FloorMode = 'nude' | 'window'
+
 type Particle = Point & {
     vx: number
     vy: number
     size: number
+    persist?: boolean
     resting: boolean 
 }
 
-export const PixelDust = forwardRef<PixelDustHandle>(
-    function PixelDust(_, ref) {
+type FloorBounds = {
+    left: number
+    right: number
+    floor: number
+    width: number
+}
+
+type PixelDustProps = {
+    floorMode?: FloorMode
+    nudeRef: RefObject<HTMLElement | null>
+    windowsRef: RefObject<HTMLElement | null>
+}
+
+function getFloorElement(
+    floorMode: FloorMode,
+    nudeRef: RefObject<HTMLElement | null>,
+    windowsRef: RefObject<HTMLElement | null>,
+) {
+    return floorMode === 'nude' ? nudeRef.current : windowsRef.current
+}
+
+function getFloorBounds(el: HTMLElement | null): FloorBounds {
+    if (!el) {
+        const width = Math.max(
+            document.body.scrollWidth,
+            document.documentElement.scrollWidth,
+        )
+        const floor = Math.max(
+            document.body.scrollHeight,
+            document.documentElement.scrollHeight,
+        )
+
+        return { left: 0, right: width, floor, width }
+    }
+
+    const rect = el.getBoundingClientRect()
+
+    return {
+        left: rect.left + window.scrollX,
+        right: rect.right + window.scrollX,
+        floor: rect.bottom + window.scrollY,
+        width: Math.max(1, Math.floor(rect.width)),
+    }
+}
+
+export const PixelDust = forwardRef<PixelDustHandle, PixelDustProps>(
+    function PixelDust(
+        { floorMode = 'window', nudeRef, windowsRef },
+            ref,
+    ) {
         const canvasRef = useRef<HTMLCanvasElement>(null)
         const particles = useRef<Particle[]>([])
         const pileSurface = useRef<number[]>([])
@@ -53,39 +105,56 @@ export const PixelDust = forwardRef<PixelDustHandle>(
 
         useImperativeHandle(ref, () => ({
             hydrate(xs) {
-                const floor = Math.max(
-                    document.body.scrollHeight,
-                    document.documentElement.scrollHeight,
+                const bounds = getFloorBounds(
+                    getFloorElement(floorMode, nudeRef, windowsRef)
                 )
 
-                const width = Math.max(
-                    document.body.scrollWidth,
-                    document.documentElement.scrollWidth,
-                )
-
-                pileSurface.current = Array(width).fill(floor)
+                pileSurface.current = Array(bounds.width).fill(bounds.floor)
 
                 for (const storedX of xs) {
-                    const localX = Math.round(
-                        (storedX / X_SCALE) * Math.max(0, width - 1),
-                    )
-
-                    const column = Math.max(
+                    let column = Math.max(
                         0,
-                        Math.min(width - 1, localX),
+                        Math.min(
+                            bounds.width - 1,
+                            Math.round((storedX / X_SCALE) * Math.max(0, bounds.width - 1)),
+                        ),
                     )
 
-                    const y = pileSurface.current[column] - 1
-                    pileSurface.current[column] = y
+                    const size = 1
 
-                    particles.current.push({
-                        x: column,
-                        y,
-                        vx: 0,
-                        vy: 0,
-                        size: 1,
-                        resting: true,
-                    })
+                    while (true) {
+                        const pileTop = pileSurface.current[column]
+                        const left = pileSurface.current[column - 1] ?? -Infinity
+                        const right = pileSurface.current[column + 1] ?? -Infinity
+                        const lowerSide = Math.max(left,right)
+
+                        if (lowerSide > pileTop + size) {
+                            column +=
+                                left > right
+                                    ? -1
+                                    : left < right
+                                        ? 1
+                                        : Math.random() < 0.5
+                                            ? -1
+                                            : 1
+                            column = Math.max(0, Math.min(bounds.width - 1, column))
+                            continue
+                        }
+
+                        const y = pileTop - size
+                        pileSurface.current[column] = y
+
+                        particles.current.push({
+                            x: bounds.left + column,
+                            y,
+                            vx: 0,
+                            vy: 0,
+                            size,
+                            resting: true,
+                            persist: false,
+                        })
+                        break
+                    }
                 }
             },
 
@@ -106,7 +175,7 @@ export const PixelDust = forwardRef<PixelDustHandle>(
                     })
                 }
             },
-        }), [])
+        }), [floorMode, nudeRef, windowsRef])
 
     useEffect(() => {
         const canvas = canvasRef.current
@@ -137,21 +206,14 @@ export const PixelDust = forwardRef<PixelDustHandle>(
             const delta = Math.min((time - previousTime) / 1000, 0.033)
             previousTime = time
 
-            const floor = Math.max(
-                document.body.scrollHeight,
-                document.documentElement.scrollHeight,
+            const bounds = getFloorBounds(
+                getFloorElement(floorMode, nudeRef, windowsRef),
             )
 
-            const cellSize = 1
-            const pageWidth = Math.max(
-                document.body.scrollWidth,
-                document.documentElement.scrollWidth,
-            )
-
-            const columnCount = Math.ceil(pageWidth / cellSize)
+            const columnCount = bounds.width
 
             if (pileSurface.current.length !== columnCount) {
-                pileSurface.current = Array(columnCount).fill(floor)
+                pileSurface.current = Array(columnCount).fill(bounds.floor)
             }
 
             context!.fillStyle = '#000'
@@ -162,9 +224,17 @@ export const PixelDust = forwardRef<PixelDustHandle>(
                     particle.x += particle.vx * delta
                     particle.y += particle.vy * delta
 
+                    particle.x = Math.max(
+                        bounds.left,
+                        Math.min(bounds.right - particle.size, particle.x),
+                    )
+
                     const column = Math.max(
                         0,
-                        Math.min(columnCount - 1, Math.floor(particle.x)),
+                        Math.min(
+                            columnCount - 1, 
+                            Math.floor(particle.x - bounds.left),
+                        ),
                     )
 
                     const pileTop = pileSurface.current[column]
@@ -175,19 +245,27 @@ export const PixelDust = forwardRef<PixelDustHandle>(
                         const lowerSide = Math.max(left, right)
 
                         if (lowerSide > pileTop + particle.size) {
-                            particle.x += left > right ? -1 : left < right ? 1 : Math.random() < 0.5 ? -1 : 1
+                            particle.x += 
+                                left > right 
+                                    ? -1 
+                                    : left < right 
+                                        ? 1 
+                                        : Math.random() < 0.5 
+                                            ? -1 
+                                            : 1
                             particle.y = pileTop - particle.size
                             particle.vx = particle.vy = 0
                         } else {
                             particle.y = pileTop - particle.size
-                            particle.x = column
+                            particle.x = bounds.left + column
                             particle.vx = particle.vy = 0
                             particle.resting = true
                             pileSurface.current[column] = particle.y
                             
+                            const localX = particle.x - bounds.left
                             const normalizedX = Math.round(
-                                (Math.max(0, Math.min(pageWidth -1, particle.x)) /
-                                    Math.max(1, pageWidth - 1)) *
+                                (Math.max(0, Math.min(bounds.width -1, localX)) /
+                                    Math.max(1, bounds.width - 1)) *
                                     X_SCALE,
                             )
                             commitForSave(normalizedX)
@@ -209,7 +287,7 @@ export const PixelDust = forwardRef<PixelDustHandle>(
         animationFrame = requestAnimationFrame(animate)
 
         return () => cancelAnimationFrame(animationFrame)
-    }, [])
+    }, [floorMode, nudeRef, windowsRef])
 
     return (
         <canvas

@@ -1,9 +1,10 @@
-import { useRef, useState, useEffect } from "react"
+import { useRef, useState, useEffect, type RefObject } from "react"
 import { gradient, pristineNude } from '../assets/nude'
 import {
     PixelDust,
     type PixelDustHandle,
     type Point,
+    type FloorMode,
 } from './PixelDust'
 import { PixelDustLoader } from './PixelDustLoader'
 
@@ -97,10 +98,14 @@ function degradeRange(text: string, start: number, end: number) {
 
 export function AsciiNude({
     sessionId,
+    boundsRef,
+    floorMode = 'window',
 }: {
     sessionId: number
+    boundsRef: RefObject<HTMLDivElement | null>
+    floorMode?: FloorMode
 }) {
-    const [ascii, setAscii] = useState(pristineNude)
+    const [ascii, setAscii] = useState<string | null>(null)
     const preRef = useRef<HTMLPreElement>(null)
     const dustRef = useRef<PixelDustHandle>(null)
 
@@ -111,6 +116,7 @@ export function AsciiNude({
                 setAscii(applyHighlights(pristineNude, highlights))
             })
     }, [])
+
 
 
     function degradeSelection() {
@@ -132,7 +138,7 @@ export function AsciiNude({
         const points = getCharacterPoints(textNode, start, end)
         dustRef.current?.emit(points)
 
-        setAscii(current => degradeRange(current, start, end))
+        setAscii(current => current === null ? current : degradeRange(current, start, end))
 
         void fetch('/api/highlights', {
             method: 'POST',
@@ -147,20 +153,25 @@ export function AsciiNude({
         selection.removeAllRanges()
     }
 
+    if (ascii === null) {
+        return null
+    }
+
     return (
         <>
-        <div className="crt">
-            <div className="ascii-window">
                 <pre
                     ref={preRef}
                     className="ascii-nude"
                     onPointerUp={degradeSelection}
                     onKeyUp={degradeSelection}
                 >{ascii}</pre>
-            </div>
-        </div>
 
-        <PixelDust ref={dustRef} />
+        <PixelDust 
+            ref={dustRef}
+            floorMode={floorMode}
+            nudeRef={preRef}
+            windowsRef={boundsRef}
+        />
         <PixelDustLoader dustRef={dustRef} />
     </>
     )

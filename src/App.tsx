@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { AsciiNude } from './components/AsciiNude'
+import { Gallery } from './components/Gallery'
 import './App.css'
 
 function App() {
@@ -39,7 +39,7 @@ function App() {
     }
 
     return (
-        <AsciiNude sessionId={sessionId} />
+            <Gallery sessionId={sessionId}/>
     )
 }
 

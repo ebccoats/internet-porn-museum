@@ -182,3 +182,161 @@
     border-right-color: var(--border);
   }
 }
+
+
+:root {
+    overscroll-behavior:  none;
+}
+
+.ascii-window::-webkit-scrollbar {
+    width: 16px;
+    height: 16px;
+}
+
+.ascii-window::-webkit-scrollbar-track {
+    background: #c0c0c0;
+    background-image: radial-gradient(#808080 15%, transparent 16%);
+    background-size: 4px 4px;
+    border-left: 1px solid #808080;
+}
+
+.ascii-window::-webkit-scrollbar-thumb {
+    background-color: #c0c0c0;
+    box-shadow: inset 1px 1px #fff,
+                inset -1px -1px #808080,
+                inset 2px 2px #dfdfdf,
+                inset -2px -2px #404040;
+    border: 1px solid #000;
+}
+
+.ascii-window::-webkit-scrollbar-button {
+    background-color: #c0c0c0;
+    border: 1px solid #000;
+    box-shadow: inset 1px 1px #fff, inset -1px -1px #808080;
+}
+
+/* * {
+    outline: 1px solid red;
+  } */
+
+body {
+    
+    font-family: "Wix Madefor Text", sans-serif;
+    font-optical-sizing: auto;
+    font-weight: 100;
+    font-size: 12pt;
+    font-style: normal;
+    /* line-height: 150%; */
+
+    text-align: justify;
+    hyphens: auto;
+
+    background-image: url(../public/wall-bg.png);
+    background-size: cover;
+    background-color: white;
+
+    padding: 0px;
+    margin: 0px;
+
+}
+
+.wall {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 100px 0px 0px 0px;
+    
+}
+
+.topbar {
+    margin: 0px;
+    padding: 10px 10px 10px 30px;
+    width: 100%;
+    background-color: white;
+    position: fixed;
+}
+
+.logo-title {
+    font-weight: 600;
+    font-size: 12pt;
+    line-height: 125%;
+    cursor: pointer;
+    user-select: none;
+    width: fit-content;
+    
+}
+
+.quote-text {
+    font-family: "Wix Madefor Text", sans-serif;
+    font-optical-sizing: auto;
+    font-weight: 600;
+    font-size: 10pt;
+    font-style: italic;
+    line-height: 20%; /* why doesn't this work here? */
+}
+
+.quote-sayer {
+    font-family: "Wix Madefor Text", sans-serif;
+    font-optical-sizing: auto;
+    font-weight: 100;
+    font-size: 8pt;
+    font-style: normal;
+    line-height: 20%; /* why doesn't this work here? */ 
+}
+
+.museum-card {
+    background-image: none;
+    background-color: white;
+    overflow: auto;
+    width: 60%;
+
+    box-shadow: 1px 1px 3px rgba(110, 110, 93, 0.2), 
+                5px 5px 5px rgba(110, 110, 93, 0.2),
+                
+
+                2px 2px 0 rgba(255, 255, 255),
+                1.5px 1.5px 0 rgba(255, 255, 255),
+                1px 1px 0 rgba(255, 255, 255),
+                0.5px 0.5px 0 rgba(255, 255, 255);
+
+}
+
+.crt-beige {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: #D9D0C1;
+    height: 500px;
+    width: 80%;
+}
+
+.ascii-window {
+    width: 80%;
+    height: 80%;
+    overflow: auto;
+    background: white;
+}
+
+.ascii-nude {
+    margin: 0;
+    font-family: monospace;
+    font-size: 8pt;
+    line-height: 1;
+    width: max-content;
+    white-space: pre;
+}
+
+.nude {
+    font-size: 8pt;
+    line-height: 100%;
+    width: 1000px;
+}
+
+.drifting-obscenity {
+    font-family: 'VT323', Courier, monospace;
+    background-color: white;
+    font-size: 10pt;
+    position: absolute;
+}
+
