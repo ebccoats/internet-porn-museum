@@ -49,9 +49,9 @@ Ok I got the computer window and the dust constraint working.
 
 Now I need to get the pixel dust rendering behind the scroll bars inside the window. I have instructions for it now but need to implement. 
 
+I added the reset path in the server after I sent the link to Tony and he selected the lady until it completely vanished haha
 
 Still to do:
-- A 'reset' function for the historical artifact to be repaired manually (thru javascript console?)
 - Make the initial position of the artwork inside the screen variable
 - Create basic path for curator
 - barrel distortion/webGL distortion to warp screen contents (wait until final Blender asset is working so I am warping to the correct screen)
@@ -63,8 +63,9 @@ Still to do:
 - make the whole thing work on mobile too (responsive layout)
 - fix the fonts
 - make the content of the text card actually good
-
-
+- can 'refresh' reattach the same session id?
+- put smoething in local storage? 
+- dialog paths tag arrays should be nullable
 
 
 

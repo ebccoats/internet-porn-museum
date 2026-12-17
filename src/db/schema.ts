@@ -44,6 +44,7 @@ import {
       type: varchar("type", { length: 20 }).notNull(),
       time: timestamp("time").defaultNow().notNull(),
   })
+
   // Curator dialog paths
   export const curator_dialog_paths = pgTable("curator_dialog_paths", {
       id: serial("id").primaryKey(),
